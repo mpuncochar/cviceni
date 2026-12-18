@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Týdenní cíle</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#14181d">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--tx:#14181d;--mu:#5f6b78;--ac:#17824a;--rd:#c93c3c;--tr:#dfe4e9;--bd:#d3d9df;--am:#d08a14}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1216;--card:#182028;--tx:#e9edf1;--mu:#93a0ae;--ac:#3fbf7c;--rd:#ee7272;--tr:#2a343e;--bd:#2a343e;--am:#e5a83c}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 0 84px}
+header{padding:16px 16px 4px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+h1{font-size:21px;margin:0}h2{font-size:19px;margin:0 0 8px}
+.sub{color:var(--mu);font-size:14px;margin-top:2px}
+main{padding:0 12px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:10px 0;border:1px solid var(--bd)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.top b{font-size:18px}.top span{color:var(--mu);font-size:15px;white-space:nowrap}
+.bar{height:14px;border-radius:7px;background:var(--tr);overflow:hidden;margin:10px 0 8px}
+.bar i{display:block;height:100%;background:var(--am);border-radius:7px}
+.bar.full i{background:var(--ac)}
+.hint{font-size:14px;color:var(--mu);margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;min-width:48px;padding:0 14px;border-radius:12px;border:1px solid var(--bd);background:var(--tr);cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+button.s{min-height:40px;padding:0 10px;font-size:14px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+input[type=text]{min-height:48px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);padding:0 12px;width:100%}
+.in{flex:1;min-width:90px}
+.st{display:inline-block;padding:6px 12px;border-radius:10px;font-weight:600;font-size:15px;margin:2px 0 8px}
+.ok,.go{background:rgba(23,130,74,.17);color:var(--ac)}
+.pause{background:rgba(120,135,155,.22);color:var(--mu)}
+.bad{background:rgba(201,60,60,.17);color:var(--rd)}
+.must{background:var(--rd);color:#fff}
+.dots{display:flex;gap:6px;margin:4px 0 10px}
+.dot{display:inline-flex;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;font-style:normal;font-size:12px;background:var(--tr);color:var(--mu)}
+.dot.on{background:var(--ac);color:#fff}.dot.tdy{outline:2px solid var(--tx);outline-offset:1px}
+.tg{width:100%;font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;background:none;min-height:62px;font-size:15px}
+nav button.on{color:var(--ac);font-weight:700;background:none}
+table{width:100%;border-collapse:separate;border-spacing:2px;font-size:12px;table-layout:fixed}
+th{color:var(--mu);font-weight:600;padding:6px 0}
+td{padding:11px 0;text-align:center;border-radius:6px;background:var(--tr)}
+td.g{background:rgba(23,130,74,.3)}td.r{background:rgba(201,60,60,.3)}
+td.w{background:none;text-align:left;font-size:12px}td.n{background:none;font-size:11px;color:var(--mu);word-break:break-word}
+col.w{width:20%}col.n{width:22%}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;z-index:9}
+.dg{background:var(--card);width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px}
+.sm{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:14px;margin-bottom:12px}
+.chip{border-radius:20px;min-height:40px}
+.gt{color:var(--ac)}.rt{color:var(--rd)}
+.foot{color:var(--mu);font-size:13px;text-align:center;margin:14px 0}
+.lab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}.lab input{width:110px;text-align:right}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav><button id="nw" onclick="go('w')">Týden</button><button id="nh" onclick="go('h')">Historie</button><button id="ns" onclick="go('s')">Nastavení</button></nav>
+<script>
+const A=[{k:'run',n:'Běh',u:' km'},{k:'push',n:'Kliky',u:''},{k:'pull',n:'Shyby',u:''},{k:'squat',n:'Dřepy',u:''},{k:'shoulders',n:'Ramena',u:'×',b:1},{k:'kb',n:'Kettlebell swing',u:'×',b:1}];
+const SH={run:'Běh',push:'Kl',pull:'Sh',squat:'Dř',shoulders:'Ra',kb:'KB'};
+const DEF={run:35,push:350,pull:100,squat:350,shoulders:3,kb:3};
+const KEY='cviceni-tyden-v1',D7=['Po','Út','St','Čt','Pá','So','Ne'],TAGS=['nemoc','dovolená','čundr','lenost','práce','únava'];
+let S,view='w',selOff=0,undo=null,dlg=null,lastT;
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const p=s.split('-');return new Date(+p[0],p[1]-1,+p[2])};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const mon=s=>addD(s,-((pd(s).getDay()+6)%7));
+const today=()=>ymd(new Date());
+const nf=n=>(Math.round(n*10)/10).toLocaleString('cs-CZ');
+const short=s=>{const d=pd(s);return d.getDate()+'. '+(d.getMonth()+1)+'.'};
+const num=v=>parseFloat(String(v).replace(',','.'));
+const rnd=(k,v)=>k=='run'?Math.max(.5,Math.round(v*2)/2):Math.max(1,Math.round(v));
+const dlv=g=>{const o={};for(const k in g)o[k]=rnd(k,g[k]*.8);return o};
+const dayv=(d,k)=>(S.days[d]&&S.days[d][k])||0;
+const wdays=m=>[0,1,2,3,4,5,6].map(i=>addD(m,i));
+const wsum=(m,k)=>Math.round(wdays(m).reduce((s,d)=>s+dayv(d,k),0)*100)/100;
+const $=id=>document.getElementById(id);
+
+function load(){
+  let raw=null;try{raw=localStorage.getItem(KEY);S=JSON.parse(raw)}catch(e){S=null}
+  if(raw&&!S){try{localStorage.setItem(KEY+'-poškozeno',raw)}catch(e){}}
+  if(!S||!S.goals)S={v:1,goals:{...DEF},base:null,deload:false,wk:0,cur:mon(today()),days:{},hist:[],pending:null,bk:0};
+  S.steps=S.steps||{push:[5,10,20],pull:[1,3,5],squat:[5,10,20]};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+function rollover(){
+  const m=mon(today());let closed=false;
+  while(S.cur<m){
+    const res={},ok={};A.forEach(a=>{res[a.k]=wsum(S.cur,a.k);ok[a.k]=res[a.k]>=S.goals[a.k]});
+    S.hist.push({w:S.cur,goals:{...S.goals},res,ok,deload:S.deload,tags:[],note:''});
+    S.cur=addD(S.cur,7);closed=true;
+    if(S.cur<m&&S.deload){S.goals=S.base;S.base=null;S.deload=false;S.wk=0}
+  }
+  if(closed)S.pending=S.hist.length-1;
+  save();
+}
+
+function mut(d,k,v){undo={d,k,o:dayv(d,k)};S.days[d]=S.days[d]||{};S.days[d][k]=Math.max(0,Math.round(v*100)/100);save();render()}
+function undoIt(){if(!undo)return;S.days[undo.d]=S.days[undo.d]||{};S.days[undo.d][undo.k]=undo.o;undo=null;save();render()}
+const selD=()=>addD(today(),selOff);
+function add(k,v){const d=selD();mut(d,k,dayv(d,k)+v)}
+function addRun(){const v=num($('rin').value);if(v>0)add('run',v);else $('rin').focus()}
+function setDay(k){const d=selD(),v=prompt('Celkem za '+(selOff?'včerejšek':'dnešek')+':',nf(dayv(d,k)));if(v===null)return;const n=num(v);if(!isNaN(n)&&n>=0)mut(d,k,n)}
+function tog(k){const d=selD();mut(d,k,dayv(d,k)?0:1)}
+function sel(o){selOff=o;render()}
+function go(v){view=v;render();scrollTo(0,0)}
+
+function bstat(k){
+  const t=today(),ti=wdays(S.cur).indexOf(t),n=6-ti,g=S.goals[k],s=wsum(S.cur,k),rem=g-s;
+  const td=dayv(t,k),yd=dayv(addD(t,-1),k);
+  if(td)return s>=g?['ok','Splněno ✓']:['ok','Dnes odcvičeno ✓'];
+  if(rem<=0)return['ok','Splněno ✓'];
+  const mxSkip=Math.ceil(n/2),mxDo=1+(n>0?Math.ceil((n-1)/2):0);
+  if(yd)return rem>mxSkip?['bad','Dnes pauza · cíl už nevyjde bez dvou dnů po sobě']:['pause','Dnes pauza (včera se cvičilo)'];
+  if(rem>mxDo)return['bad','Dnes cvičit · cíl už nevyjde bez dvou dnů po sobě'];
+  if(rem>mxSkip)return['must','DNES NUTNĚ'];
+  return['go','Dnes cvičit'];
+}
+
+function vWeek(){
+  const t=today(),m=S.cur,wd=wdays(m),ti=wd.indexOf(t),left=7-ti,d=selD();
+  let x=`<header><div><h1>Týden ${short(m)} – ${short(wd[6])}</h1><div class="sub">${D7[ti]} ${short(t)} · dní do konce týdne: ${left}${S.deload?' · <b>deload</b>':''}</div></div>${undo?'<button class="s" onclick="undoIt()">↶ Zpět</button>':''}</header><main>`;
+  if(ti>0)x+=`<div class="row"><button class="${selOff?'':'p'}" style="flex:1" onclick="sel(0)">Dnes</button><button class="${selOff?'p':''}" style="flex:1" onclick="sel(-1)">Včera</button></div>`;
+  A.forEach(a=>{
+    const k=a.k,g=S.goals[k],s=wsum(m,k),p=g?Math.round(s/g*100):0,td=dayv(d,k);
+    x+=`<div class="card"><div class="top"><b>${a.n}</b><span>${nf(s)} / ${nf(g)}${a.u.trim()&&!a.b?a.u:a.b?'×':''} · ${p} %</span></div><div class="bar ${p>=100?'full':''}"><i style="width:${Math.min(100,p)}%"></i></div>`;
+    if(a.b){
+      const[c,tx]=bstat(k);
+      x+=`<div class="st ${c}">${tx}</div><div class="dots">${wd.map((dd,i)=>`<i class="dot ${dayv(dd,k)?'on':''} ${dd==t?'tdy':''}">${D7[i]}</i>`).join('')}</div><button class="tg ${td?'on':''}" onclick="tog('${k}')">${selOff?'Včera':'Dnes'}: ${td?'ANO, cvičeno':'NE'}</button>`;
+    }else{
+      const rem=Math.max(0,g-s);
+      if(!selOff){
+        if(k=='run')x+=`<div class="hint">${rem>0?'Zbývá '+nf(rem)+' km':'Splněno ✓'}</div>`;
+        else{const q=Math.ceil((rem+td)/left),l=Math.max(0,q-td);x+=`<div class="hint">${rem>0?'Zbývá '+rem+' · dnes ještě '+l+' (cíl dne '+q+')':'Splněno ✓'}</div>`}
+      }
+      x+=`<div class="row">`;
+      if(k=='run')x+=`<input class="in" id="rin" type="text" inputmode="decimal" placeholder="km, např. 5,5"><button class="p" onclick="addRun()">Přičíst</button>`;
+      else S.steps[k].forEach(v=>x+=`<button class="p" style="flex:1" onclick="add('${k}',${v})">+${v}</button>`);
+      x+=`<button onclick="setDay('${k}')" title="Nastavit celkem za den">${selOff?'Včera':'Dnes'}: ${nf(td)} ✎</button></div>`;
+    }
+    x+=`</div>`;
+  });
+  const days=S.bk?Math.floor((Date.now()-S.bk)/864e5):null;
+  x+=`<div class="foot">${days===null?'Záloha zatím nestažena (Nastavení)':days>14?'Poslední záloha před '+days+' dny':''}</div></main>`;
+  return x;
+}
+
+function vHist(){
+  let x=`<header><h1>Historie</h1></header><main>`;
+  if(!S.hist.length)return x+`<div class="card">Zatím tu nic není. První týden se uloží po skončení v pondělí.</div></main>`;
+  x+=`<div class="card"><table><colgroup><col class="w"><col><col><col><col><col><col><col class="n"></colgroup><tr><th></th>${A.map(a=>`<th>${SH[a.k]}</th>`).join('')}<th></th></tr>`;
+  S.hist.map((h,i)=>({h,i})).reverse().forEach(({h,i})=>{
+    x+=`<tr><td class="w">${short(h.w)}${h.deload?' <b>D</b>':''}</td>`;
+    A.forEach(a=>{x+=`<td class="${h.ok[a.k]?'g':'r'}" onclick="cell(${i},'${a.k}')">${Math.round(h.res[a.k]/h.goals[a.k]*100)}%</td>`});
+    x+=`<td class="n" onclick="editTags(${i})">${[...h.tags,h.note].filter(Boolean).join(', ')||'＋'}</td></tr>`;
+  });
+  return x+`</table></div><div class="foot">Klepnutím na políčko uvidíš čísla, klepnutím na poznámku ji upravíš. D = deload.</div></main>`;
+}
+function cell(i,k){const h=S.hist[i],a=A.find(z=>z.k==k);alert(a.n+' ('+short(h.w)+'): '+nf(h.res[k])+' / '+nf(h.goals[k]))}
+
+function vSet(){
+  let x=`<header><h1>Nastavení</h1></header><main><div class="card"><h2>Týdenní cíle</h2>`;
+  A.forEach(a=>x+=`<div class="lab"><span>${a.n}${a.k=='run'?' (km)':a.b?' (cvičení)':''}</span><input type="text" inputmode="decimal" id="g_${a.k}" value="${nf(S.goals[a.k])}"></div>`);
+  x+=`<h2 style="margin-top:16px">Tlačítka +</h2>`;
+  ['push','pull','squat'].forEach(k=>x+=`<div class="lab"><span>${A.find(a=>a.k==k).n}</span><input type="text" id="s_${k}" value="${S.steps[k].join(', ')}"></div>`);
+  x+=`<button class="p" style="width:100%;margin-top:12px" onclick="saveSet()">Uložit</button></div>
+  <div class="card"><h2>Záloha</h2><div class="hint">Poslední záloha: ${S.bk?new Date(S.bk).toLocaleDateString('cs-CZ'):'zatím žádná'}. Zálohu stáhneš do telefonu a kdykoli ji můžeš načíst zpět.</div>
+  <div class="row"><button class="p" style="flex:1 1 100%" onclick="shareB()">Sdílet zálohu (např. na Disk)</button><button style="flex:1" onclick="exportB()">Stáhnout zálohu</button><button style="flex:1" onclick="$('imp').click()">Načíst zálohu</button></div><input id="imp" type="file" accept=".json,application/json" hidden onchange="importB(event)"></div></main>`;
+  return x;
+}
+function saveSet(){
+  A.forEach(a=>{const v=num($('g_'+a.k).value);if(v>0)S.goals[a.k]=v});
+  ['push','pull','squat'].forEach(k=>{const l=$('s_'+k).value.split(/[\s,;]+/).map(num).filter(v=>v>0);if(l.length)S.steps[k]=l});
+  save();undo=null;go('w');
+}
+function exportB(){
+  if(dlg)sync();
+  const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='cviceni-zaloha-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);S.bk=Date.now();save();render();
+}
+async function shareB(){
+  if(dlg)sync();
+  const f=new File([JSON.stringify(S,null,1)],'cviceni-zaloha-'+today()+'.json',{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Záloha cvičení'});S.bk=Date.now();save();render();return}}
+  catch(e){if(e&&e.name=='AbortError')return}
+  exportB();
+}
+function importB(e){
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{let o;try{o=JSON.parse(r.result);if(!o||!o.goals||!o.days||!Array.isArray(o.hist))throw 0}catch(x){alert('Soubor není platná záloha.');return}
+    if(!confirm('Přepsat všechna současná data zálohou?'))return;
+    S=o;S.steps=S.steps||{push:[5,10,20],pull:[1,3,5],squat:[5,10,20]};dlg=null;save();rollover();render()};
+  r.readAsText(f);e.target.value='';
+}
+
+/* dialog: nový týden / komentář */
+function setCh(){const h=S.hist[S.pending],keep=dlg.tags.some(t=>t=='nemoc'||t=='dovolená');
+  ['run','push','pull','squat'].forEach(k=>{const p=h.res[k]/h.goals[k];dlg.ch[k]=keep?0:p>=1?10:p<.7?-10:0})}
+function openNew(){dlg={mode:'new',ch:{},cnt:{shoulders:S.goals.shoulders,kb:S.goals.kb},dl:!S.deload&&S.wk+1>=3,tags:[...S.hist[S.pending].tags],note:S.hist[S.pending].note,touched:0};setCh()}
+function editTags(i){dlg={mode:'tags',i,tags:[...S.hist[i].tags],note:S.hist[i].note};render()}
+function sync(){const e=$('nt');if(e&&dlg)dlg.note=e.value}
+function tagT(t){sync();const i=dlg.tags.indexOf(t);i<0?dlg.tags.push(t):dlg.tags.splice(i,1);if(dlg.mode=='new'&&!dlg.touched)setCh();render()}
+function chs(k,v){sync();dlg.touched=1;dlg.ch[k]=v;render()}
+function cnt(k,d){sync();dlg.cnt[k]=Math.min(7,Math.max(1,dlg.cnt[k]+d));render()}
+function dlT(){sync();dlg.dl=!dlg.dl;render()}
+function okDlg(){
+  sync();const h=S.hist[dlg.mode=='new'?S.pending:dlg.i];h.tags=dlg.tags;h.note=(dlg.note||'').trim();
+  if(dlg.mode=='new'){
+    if(S.deload){S.goals=S.base;S.base=null;S.deload=false;S.wk=0}
+    else{const g={...S.goals};['run','push','pull','squat'].forEach(k=>g[k]=rnd(k,g[k]*(1+dlg.ch[k]/100)));
+      g.shoulders=dlg.cnt.shoulders;g.kb=dlg.cnt.kb;S.wk++;
+      if(dlg.dl){S.base=g;S.deload=true;S.goals=dlv(g)}else S.goals=g}
+    S.pending=null;
+  }
+  save();dlg=null;render();
+}
+function vDlg(){
+  const nw=dlg.mode=='new',h=S.hist[nw?S.pending:dlg.i];
+  let x=`<div class="ov"><div class="dg"><h2>${nw?'Týden '+short(h.w)+' – '+short(addD(h.w,6))+' uzavřen':'Komentář k týdnu '+short(h.w)}</h2>`;
+  if(nw)x+=`<div class="sm">${A.map(a=>`<span>${a.n}: ${nf(h.res[a.k])} / ${nf(h.goals[a.k])} <b class="${h.ok[a.k]?'gt':'rt'}">${h.ok[a.k]?'✓':'✗'}</b></span>`).join('')}</div>`;
+  x+=`<div class="row" style="margin-bottom:10px">${TAGS.map(t=>`<button class="chip ${dlg.tags.includes(t)?'on':''}" onclick="tagT('${t}')">${t}</button>`).join('')}</div><input type="text" id="nt" placeholder="Vlastní poznámka (nepovinné)" value="${(dlg.note||'').replace(/"/g,'&quot;')}">`;
+  if(nw){
+    if(S.deload)x+=`<p>Tohle byl deload. Cíle se vrací na původní úroveň.</p>`;
+    else{
+      x+=`<h2 style="margin-top:16px">Cíle na nový týden</h2>`;
+      ['run','push','pull','squat'].forEach(k=>{const a=A.find(z=>z.k==k),c=dlg.ch[k];
+        x+=`<div class="lab"><span>${a.n}: ${nf(S.goals[k])} → <b>${nf(rnd(k,S.goals[k]*(1+c/100)))}</b></span><span class="row">${[-10,0,10].map(v=>`<button class="s ${c==v?'on':''}" onclick="chs('${k}',${v})">${v?(v>0?'+':'−')+'10 %':'Stejně'}</button>`).join('')}</span></div>`});
+      ['shoulders','kb'].forEach(k=>x+=`<div class="lab"><span>${A.find(z=>z.k==k).n}: cvičení týdně</span><span class="row"><button class="s" onclick="cnt('${k}',-1)">−</button><b>${dlg.cnt[k]}</b><button class="s" onclick="cnt('${k}',1)">+</button></span></div>`);
+      x+=`<button class="tg ${dlg.dl?'on':''}" style="margin-top:8px" onclick="dlT()">${dlg.dl?'✓ ':''}Příští týden deload (−20 %)</button>`;
+    }
+  }
+  x+=`<div class="row" style="margin-top:14px">${nw?'<button style="flex:1" onclick="shareB()">Zálohovat</button>':''}<button class="p" style="flex:2" onclick="okDlg()">${nw?'Začít nový týden':'Uložit'}</button></div></div></div>`;
+  return x;
+}
+
+function render(){
+  if(S.pending!=null&&!dlg)openNew();
+  $('app').innerHTML=(view=='w'?vWeek():view=='h'?vHist():vSet())+(dlg?vDlg():'');
+  ['w','h','s'].forEach(v=>$('n'+v).className=view==v?'on':'');
+}
+function tick(){const t=today();if(t!==lastT){lastT=t;selOff=0;rollover();render()}}
+load();lastT=today();rollover();render();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+setInterval(tick,60000);
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+</script>
+</body>
+</html>
